@@ -1,0 +1,4 @@
+# BỎ QUA: mỗi dòng 1 từ KHÔNG cần sửa (từ hợp lệ bị liệt kê nhầm, tên riêng...)
+#   axít
+#   hoằng
+# Rồi chạy lại: python data_repair.py

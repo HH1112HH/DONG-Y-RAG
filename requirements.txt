@@ -1,0 +1,6 @@
+streamlit>=1.40
+faiss-cpu>=1.9
+numpy
+sentence-transformers>=3.0
+rank-bm25>=0.2.2
+requests

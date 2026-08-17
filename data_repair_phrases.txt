@@ -1,0 +1,13 @@
+# Sửa cụm từ: mỗi dòng "cụm sai|đúng chuẩn" (không phân biệt hoa/thường, áp dụng trước).
+# Tên chuẩn: Bả dột (Eupatorium triplinerve Vahl, họ Cúc) - Trạch lan là tên khác của
+# cùng cây này (sách p27 ghi "Còn gọi là Bà dột, Cà dột, Trạch lan"), gộp chung về Bả dột.
+bả dột, cà dột|Bả dột, Cà dột
+ba đớt|bả dột
+bà đớt|bả dột
+bả đớt|bả dột
+ba dót|bả dột
+bà dột|bả dột
+ba dột|bả dột
+bà đột|bả dột
+bả đột|bả dột
+trạch lan|bả dột

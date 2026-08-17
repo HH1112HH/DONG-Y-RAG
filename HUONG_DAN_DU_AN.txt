@@ -1,0 +1,225 @@
+================================================================================
+  HUONG DAN TOAN BO DU AN: CHATBOT Y HOC CO TRUYEN (RAG) CHO SINH VIEN VA BENH NHAN
+================================================================================
+  Cap hinh may: Laptop RTX 3050 6GB VRAM + 12GB RAM | Windows | Python 3.14
+  Ngay cap nhat: 17/08/2026
+================================================================================
+
+----------------------------------------------------------------------
+0. TOM TAT MUCH TIEU
+----------------------------------------------------------------------
+Chatbot tra cuu kien thuc Y hoc Co truyen (YHCT) bang phuong phap RAG:
+- Nguon du lieu: 3 dau sach YHCT (2 tap "Bai giang Y hoc Co truyen" + 
+  "Cay thuoc tri benh thong dung") + 5 ho so benh an mau (Patient_Logs).
+- Nguoi dung: Sinh vien Y (tra cuu bai thuoc, vi thuoc, chieu an) va
+  benh nhan (tra cuu theo benh an, dau hieu, cach dung thuoc).
+- Cau truc: PDF -> OCR (Gemini) -> JSON -> Chunk -> Embedding (bge-m3)
+  -> FAISS (vector) + BM25 (tu khoa) -> Rerank -> LLM local (Ollama Granite)
+  -> Json tra loi co Trich dan (Evidence).
+
+----------------------------------------------------------------------
+1. CACH TO CHUC THU MUC
+----------------------------------------------------------------------
+DONG-Y-RAG/
+  Book/                     PDF goc + anh trang (PNG) cac dau sach
+  Databook/                 JSON thuc OCR (Gemini) tu PDF (cu, co loi)
+  Databook_fixed/           JSON sau khi sua loi OCR (dung de build data)
+  data/queries_generated.json  499 cap (query, chunk_id, chunk) sinh tu LLM
+                              -> dung lam data fine-tune embedding
+  Patient_Logs/              Benh an mau (txt) de demo chatbot tu van
+  Saved_Model/
+    chunks.pkl               2726 chunk nguyen nghia (semantic chunking)
+    chunks_meta.pkl          Metadata cua tung chunk (book, page, source)
+    my_faiss.index           FAISS IndexFlatIP (2726 vector x 1024 chieu)
+    vecs/bge-m3.npy          Vector embedding cua 2726 chunks (bge-m3)
+    finetuned_vietnamese-sbert/  model embedding da fine-tune (d=768)
+    finetuned_baai-bge-m3-full/  model bge-m3 FULL da fine-tune (BI HONG -
+                              safetensors truncated, KHONG dung duoc)
+  kaggle_results/            Ket qua chay tren Kaggle (model hong + logs)
+  .kaggle_run/
+    dataset/                 folder dataset push len Kaggle (zip + metadata)
+    kernel/                  folder kernel push len Kaggle (notebook + metadata)
+
+----------------------------------------------------------------------
+2. Cau hinh KAGGLE API (da lam)
+----------------------------------------------------------------------
+- Kaggle CLI da cai (pip: kaggle 2.2.4) - goi bang:  python -m kaggle ...
+- Token: dat tai %USERPROFILE%\.kaggle\access_token
+  (dung che do ACCESS_TOKEN moi - khong can kaggle.json username/key)
+- Env:  $env:KAGGLE_API_TOKEN = "KGAT_..."
+- Kiem tra:  python -m kaggle competitions list   (da chay OK)
+
+----------------------------------------------------------------------
+3. PIPELINE XU LY DU LIEU (tu PDF den Chunk)
+----------------------------------------------------------------------
+3.1. PDF -> Anh trang
+     PDF sang dữ liệu.ipynb chuyen tung trang PDF thanh PNG (Book/...).
+
+3.2. Anh -> Text (OCR bang Gemini)
+     - Dung Gemini 2.5 flash (API key trong _run_eval.py / Final.ipynb)
+       de doc tung trang -> Markdown/JSON.
+     - pdf_3tier_error_handler.py: OCR 3 lop (Gemini -> GPT -> local fallback)
+       co checkpoint (pdf_3tier_checkpoint.json) + bao loi (report csv).
+     - Ket qua: Databook/*.json (3 file: T1, T2, Cay thuoc).
+
+3.3. Sua loi OCR -> Databook_fixed/
+     data_repair.py / data_repair_v2.py: sua loi dinh dang, ky tu sai,
+     dung ten cay thuoc theo overrides (data_repair_overrides.txt), liet ke
+     thong ke vao CSV. Dung 3 file trong Databook_fixed/ cho cac buoc sau.
+
+3.4. Semantic Chunking -> chunks.pkl (2726 chunk) - file rebuild_chunks.py
+     Y TUONG (da toi uu cho may 6GB VRAM):
+     - KHONG dung chunk 500-800 token + overlap 100-150 (cach nay cat ngang
+       bai thuoc, li lieu, ten thuoc -> mat ngu canh).
+     - Mo trang = 1 vi thuoc/1 bai thuoc (median ~1276 ky tu = ~350-400 token
+       tieng Viet). Chunk theo cay heading `#` -> 1 bai thuoc = 1 chunk tu nhien.
+     - MAX_CHARS = 1500 (~400 token) - nam trong max_seq_length=512 cua bge-m3.
+     - Khong can overlap vi chunk tu nhien da lien mach (1 trang = 1 doi tuong).
+     - Section qua dai: cat theo bullet -> theo cau -> cat cung; luon giu
+       heading cha cua section vao chunk (embedding hieu dung ngu canh).
+     - Loc trang rac (Gemini bao loi), dedup dong lap, bo so trang.
+     KET QUA: 2726 chunks (cu: 7012 chunks voi chunk 300 ky tu - sai).
+
+3.5. BUILD FAISS INDEX (vector) - file rebuild_index_bgem3.py
+     - Model: BAAI/bge-m3 (ho tro tieng Viet tot, da cache o local).
+     - max_seq_length=512, encode 2726 chunks, normalize, IndexFlatIP.
+     - Ket qua: my_faiss.index (2726 x 1024) + vecs/bge-m3.npy.
+     - KIEM TRA BAT BUOC: ntotal cua index == len(chunks.pkl) (neu lech
+       nghia la retrieval tra ve rai - loi cu gap 7012 vs 3292).
+     - Index cu (7012x768, PhoBERT) da backup thanh *.bak_* - KHONG DUNG.
+
+----------------------------------------------------------------------
+4. FINE-TUNE EMBEDDING (bge-m3) - TAI SAO CHAY TREN KAGGLE
+----------------------------------------------------------------------
+4.1. Vi sao khong train local?
+     - May 3050 6GB: train full bge-m3 (568M params) can ~9GB VRAM (weights
+       fp32 + optimizer AdamW) -> TRAN VRAM / lag.
+     - Giai phap: LoRA (r=8, ~3.5M tham so train) - dung duoc local nhung
+       nguoi dung yeu cau chay tren Kaggle T4 (16GB) cho nhanh + on dinh.
+
+4.2. Data train: data/queries_generated.json (499 cap)
+     - Sinh bang LLM local (Ollama granite4.1:3b) qua
+       finetune_embedding.py --gen-only (prompt hoi 2-3 cau hoi/1 chunk).
+     - Loc: giu cap co >= 1 token chung (ky tu) giua query va chunk -> 247 cap.
+     - CHU Y: 106/499 cap co chunk text CU (chunk 7012 cu) khong con trung
+       voi chunks moi (2726) -> DA XOA cac cap stale khi train tren Kaggle
+       (chi giu 247 cap khop). Muon chuan nhat: chay lai --gen-only voi
+       granite4.1:3b tren chunks 2726 hien tai.
+
+4.3. Notebook Kaggle: Finetune_BGE_M3.ipynb (DA FIX + PUSH - dang RUNNING)
+     - URL: https://www.kaggle.com/huang1112/finetune-bge-m3-lora-fixed
+     - GPU: NvidiaTeslaT4 (metadata: machine_shape: NvidiaTeslaT4).
+     - Da fix 3 bug cua ban cu:
+       1) GIU tham chieu `peft_model = get_peft_model(...)` (ban cu goi
+          `model[0].auto_model.merge_and_unload()` -> loi vi auto_model
+          tra ve XLMRobertaModel, khong phai PeftModel).
+       2) Them `collate_fn=model.smart_batching_collate` + batch_to_device
+          (ban cu thieu -> MNRL nhan raw tuple -> sai).
+       3) fp16 autocast + GradScaler + clip grad (khong tran VRAM).
+     - Output (/kaggle/working -> auto-save thanh dataset private):
+         lora_adapter/                       ~14MB (adapter nho - tai ve an toan)
+         finetuned_baai-bge-m3-lora/         model da merge (fp16, ~1.1GB)
+         finetuned-bge-m3-lora.npy           vector 2726 chunks
+         my_faiss.index                      FAISS index cua model fine-tuned
+         metrics.json
+
+4.4. Ket qua mong doi (dua tren lan chay local LoRA truoc do):
+     - Eval truoc:  P@1=72.00% | P@5=88.00% | MRR=0.7647  (base bge-m3)
+     - Loss giam: 0.61 -> 0.40 -> 0.31 qua 3 epochs (loss MNRL).
+     - Sau LoRA voi 247 cap, P@1 thuong cai thien nhe (can xac nhan tren
+       Kaggle).
+
+4.5. Tai model ve local (sau khi Kaggle chay xong):
+     - Kaggle Output -> tai `lora_adapter` (nho) + `my_faiss.index` +
+       `finetuned-bge-m3-lora.npy` ve Saved_Model/.
+     - Neu can query encoder: merge adapter vao base bge-m3 bang
+       peft_model.merge_and_unload() (chay local - chi la phep cong ma tran,
+       khong can train, khong tran VRAM).
+
+----------------------------------------------------------------------
+5. RETRIEVAL (TIM KIEM) - HYBRID + RERANK
+----------------------------------------------------------------------
+5.1. Vector search: FAISS IndexFlatIP (bge-m3, 1024 chieu) - retrieve top-50.
+5.2. BM25 (tu khoa): dung rank-bm25 (pip) tren cung 2726 chunks - bat cac
+     thuat ngu y khoa (ten thuoc, ten benh) ma vector co the bo qua.
+5.3. Trong tai (Hybrid): Reciprocal Rank Fusion (RRF) = 1/(60+rank_vecto) +
+     1/(60+rank_bm25) -> lay top 10.
+5.4. Rerank (tu chon): BAAI/bge-reranker-v2-m3 - chay tren CPU de khong
+     tran VRAM (6GB). Cham ~1-2s/50 cap nhung chinh xac hon.
+     Neu lat cao: bo qua rerank, chi dung RRF.
+5.5. Luu y dong nhat model: neu index dung model fine-tuned thi query
+     PHAI encode bang CUNG model do (khong dung base bge-m3 nguoc voi
+     index fine-tuned).
+     LUU Y BUG CU: _run_eval.py va rerank_eval.py dang encode query bang
+     PhoBERT (d=768) nhung index la bge-m3 (d=1024) -> loi chieu / ket qua
+     sai. PHAI doi sang bge-m3 (hoac model fine-tuned).
+
+----------------------------------------------------------------------
+6. LLM LOCAL (SINH CAU TRA LOI) - Ollama
+----------------------------------------------------------------------
+6.1. Cai dat: Ollama da cai (0.32.13). Model da pull:
+       granite4.1:3b (2.1GB) <- dung cho chatbot va sinh query data
+6.2. TAI SAO KHONG DUNG vLLM: vLLM can nhieu VRAM (CUDA graph, KV cache,
+     deps nang) - khong phu hop laptop 6GB. Ollama toi uu san (Q4_K_M,
+     num_ctx gioi han).
+6.3. Cai dat tham so chong ao giac (khi goi /api/chat):
+       temperature: 0.0 - 0.2   (dung 0.1)
+       top_p:       0.8 - 0.9   (dung 0.9)
+       num_ctx:     8192 (KHONG de mac dinh -> Ollama cap KV cache lon
+                    tran VRAM 6GB -> roi xuong CPU rat cham)
+       num_predict: 1024
+       keep_alive:  -1 (giu model trong VRAM giua cac request)
+6.4. System Prompt (bao van):
+     - Chi dung thong tin trong Context duoc cap.
+     - Neu thong tin khong co trong Context -> tu choi: "He thong hien
+       chua co thong tin ve...".
+     - Ep JSON: { "cau_hoi": ..., "lua_chon": [...], "dap_an": ...,
+       "trich_dan": <doan van goc trong context> }.
+     - Dung `"format": "json"` cua Ollama de ep dung JSON.
+6.5. Ollama cu phap goi (Python, khong can thu vien):
+       POST http://localhost:11434/api/chat
+       body = {"model": "granite4.1:3b", "messages": [...], "format": "json",
+               "stream": false, "options": {"temperature":0.1,"top_p":0.9,
+               "num_ctx":8192,"num_predict":1024}}
+     (xem finetune_embedding.py -> ham ollama_chat)
+
+----------------------------------------------------------------------
+7. DANH GIA & LOC TU DONG
+----------------------------------------------------------------------
+7.1. Bo test chuan: 28 cau (25 in-scope + 3 out-of-scope) - co san trong
+     _run_eval.py / rerank_eval.py / compare_models.py (keywords + expected_refusal).
+7.2. Danh gia retrieval: Precision@1/3/5 + MRR (keyword overlap > 0.2).
+     - _run_eval.py: retrieval + charts + t-SNE.
+     - rerank_eval.py: A/B dense-only vs dense+reranker.
+     - compare_models.py: so sanh phobert/bkai-sbert/vietnamese-sbert/bge-m3.
+7.3. Danh gia generation (Faithfulness + Relevance): dung Gemini lam judge
+     (0-5 diem) - nhe hon RAGAS/TruLens (frameworks nay qua nang cho
+     12GB RAM, keo nhieu deps; Gemini-judge la du cho du an ca nhan).
+7.4. Bo loc cung (hard filter):
+     - Loai cau tra loi co Faithfulness <= 3/5 (tuong duong < 0.6).
+     - Kiem tra trich dan: doan "trich_dan" phai la substring cua 1 trong
+       cac chunk truy xuat (neu khong -> loai).
+     - Neu 3/5 chunk truy xuat deu duoi nguong do tuong tu -> tu choi
+       (out-of-scope).
+
+----------------------------------------------------------------------
+8. DANG LAM / CAN LAM TIEP
+----------------------------------------------------------------------
+[8/17] DA LAM:
+  - Rebuild index bge-m3 dung (2726x1024) - xong.
+  - Re-upload dataset Kaggle (huang1112/final-project-data) - xong:
+    chunks.pkl 2726 + chunks_meta.pkl + my_faiss.index (2726x1024) + vecs.
+  - Fix notebook LoRA + push kernel (finetune-bge-m3-lora-fixed) - DANG RUN.
+  - Fix finetune_bge_lora.py local (fp16 + merge) - da fix.
+
+[TIEP THEO]:
+  1. Xem ket qua kernel tren Kaggle (P@1/P@5 sau LoRA).
+  2. Tai lora_adapter + index/vecs moi ve Saved_Model/.
+  3. Chay lai --gen-only de sinh query moi tu chunks 2726 (data chuan).
+  4. Xay chatbot UI (Streamlit/Gradio) ket noi FAISS + Ollama + prompt
+     JSON (phan 6).
+  5. Chay lai _run_eval.py (doi embedder sang bge-m3 truoc) de co so lieu.
+
+================================================================================
+  HET TAI LIEU
+================================================================================

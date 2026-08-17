@@ -1,0 +1,5 @@
+# SỬA ÉP BUỘC: mỗi dòng 1 cặp  sai|đúng
+# Sau khi duyệt data_repair_report.csv, cop các hàng bạn đồng ý vào đây:
+#   thên|thân
+#   muớp|mướp
+# Rồi chạy lại: python data_repair.py
