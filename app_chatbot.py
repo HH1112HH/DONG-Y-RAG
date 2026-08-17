@@ -33,6 +33,9 @@ SYSTEM = (
     'trong Context — nếu Context không nói rõ cách dùng, hãy nói thẳng là tài liệu chưa '
     'ghi chi tiết thay vì suy diễn. '
     'KHÔNG được nêu tên bất kỳ loại thuốc, cây thuốc hay bài thuốc nào KHÔNG có trong Context. '
+    'Nếu bệnh nhân hỏi chi tiết hơn ("nói rõ hơn", "thêm cách dùng"... ) mà Context không có '
+    'thêm thông tin nào, hãy NÓI THẲNG tài liệu chỉ ghi như vậy và nhắc lại ngắn gọn những gì '
+    'đã nêu — TUYỆT ĐỐI không đổi chủ đề, không bịa thêm thông tin mới. '
     'Nếu Context có đủ thông tin, hãy trả lời trực tiếp (không cần hỏi lại). '
     'Nếu Context chưa đủ thông tin để trả lời, hãy hỏi lại bệnh nhân 1-2 câu để làm rõ triệu chứng '
     '(mức độ, thời gian, vị trí đau, tiền sử bệnh...) thay vì tự bịa thông tin. '
@@ -102,7 +105,7 @@ def ollama_chat(model, messages):
         'model': model,
         'messages': messages,
         'stream': False,
-        'options': {'temperature': 0.4, 'top_p': 0.9, 'num_ctx': 8192, 'num_predict': 900},
+        'options': {'temperature': 0.1, 'top_p': 0.9, 'num_ctx': 8192, 'num_predict': 900},
     }
     req = urllib.request.Request(OLLAMA, data=json.dumps(body).encode('utf-8'),
                                  headers={'Content-Type': 'application/json'})
