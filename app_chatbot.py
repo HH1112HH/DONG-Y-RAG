@@ -66,7 +66,7 @@ def load_embedder():
 def load_index():
     return faiss.read_index(os.path.join(SAVE, 'my_faiss_lora.index'))
 
-SCORE_MIN = 0.30
+SCORE_MIN = 0.40
 TOC_MARK = ('danh mục', 'mục lục', 'bảng tra cứu', 'tra cứu theo vần', 'danh sách')
 
 def _tok_vi(s):

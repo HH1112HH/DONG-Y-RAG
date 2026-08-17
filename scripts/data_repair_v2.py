@@ -30,6 +30,7 @@ from collections import Counter, defaultdict
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 # ===== CONFIG =====
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA_DIR = 'Databook'
 OUT_DIR = 'Databook_fixed'
 WORDLIST = 'words_vn_big.txt'
