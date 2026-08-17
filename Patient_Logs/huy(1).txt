@@ -1,0 +1,49 @@
+--- [17/01/2026 - 05:50] ---
+Bệnh nhân: Làm sao để chữa bệnh COVID-19
+Bác sĩ: Xin lỗi, kết nối bị gián đoạn: 400 POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?%24alt=json%3Benum-encoding%3Dint: API Key not found. Please pass a valid API key.
+
+--- [17/01/2026 - 05:52] ---
+Bệnh nhân: Làm sao để chữa bệnh COVID-19
+Bác sĩ: Chào bạn, tôi hiểu rằng bạn đang băn khoăn về cách chữa bệnh COVID-19.
+
+Bệnh COVID-19 là một bệnh lý phức tạp, có thể biểu hiện rất đa dạng ở mỗi người và cần được theo dõi y tế cẩn thận. Tuy các tài liệu cụ thể của chúng tôi không đề cập riêng biệt đến COVID-19, nhưng theo quan điểm của Y học Cổ truyền, mọi bệnh tật đều được chẩn đoán và điều trị dựa trên các thể bệnh (biện chứng) cụ thể mà bệnh nhân đang biểu hiện.
+
+Để tôi có thể hiểu rõ hơn về tình trạng của bạn và đưa ra lời khuyên phù hợp theo các nguyên lý chung của Đông y (mặc dù không phải là liệu pháp đặc hiệu cho COVID-19 từ tài liệu được cung cấp), xin bạn vui lòng cho biết bạn đang có những triệu chứng chính nào?
+
+Xin hãy chọn một trong các mô tả dưới đây hoặc trình bày thêm tình trạng của mình:
+1.  **Bạn đang bị sốt, đau họng, ho có đờm vàng đặc, kèm theo đau đầu và đau mỏi toàn thân?** (Đây có thể là biểu hiện của thể Phong Nhiệt, Nhiệt độc uất kết)
+2.  **Bạn cảm thấy rất mệt mỏi, khó thở nhẹ, ho khan hoặc ho ít đờm trong, ăn uống kém ngon, người yếu sức?** (Đây có thể là biểu hiện của thể Khí Hư, Tỳ Phế Khí Hư)
+3.  **Bạn bị đau nhức mình mẩy nhiều, cảm giác nặng nề, rêu lưỡi dày trắng bệu, có thể ho đờm trắng loãng hoặc ít sốt?** (Đây có thể là biểu hiện của thể Hàn Thấp, Thấp tà uất phế)
+
+Xin bạn cứ mô tả chi tiết để tôi có thể lắng nghe và tư vấn cụ thể hơn nhé.
+
+--- [17/01/2026 - 05:53] ---
+Bệnh nhân: Cách chữa COVID-19 bằng thuốc Đông y
+Bác sĩ: Chào bạn, tôi hiểu rằng bạn vẫn đang rất quan tâm đến việc tìm hiểu cách chữa COVID-19 bằng thuốc Đông y.
+
+Như tôi đã chia sẻ ở lần tư vấn trước đó, trong Y học Cổ truyền, việc điều trị luôn dựa trên sự chẩn đoán cụ thể về thể bệnh (biện chứng) mà bạn đang biểu hiện, chứ không chỉ dựa vào tên gọi của bệnh lý.
+
+Để tôi có thể lắng nghe và đưa ra lời khuyên phù hợp nhất theo các nguyên lý chung của Đông y (dù không có liệu pháp đặc hiệu cho COVID-19 từ tài liệu được cung cấp), xin bạn vui lòng cho tôi biết bạn đang có những triệu chứng chính nào nhé.
+
+Bạn có thể vui lòng xem lại và chọn một trong các mô tả dưới đây, hoặc nếu có bất kỳ triệu chứng nào khác, xin hãy trình bày chi tiết thêm để tôi có thể hiểu rõ hơn về tình trạng của bạn:
+
+1.  **Bạn đang bị sốt, đau họng, ho có đờm vàng đặc, kèm theo đau đầu và đau mỏi toàn thân?** (Đây có thể là biểu hiện của thể Phong Nhiệt, Nhiệt độc uất kết)
+2.  **Bạn cảm thấy rất mệt mỏi, khó thở nhẹ, ho khan hoặc ho ít đờm trong, ăn uống kém ngon, người yếu sức?** (Đây có thể là biểu hiện của thể Khí Hư, Tỳ Phế Khí Hư)
+3.  **Bạn bị đau nhức mình mẩy nhiều, cảm giác nặng nề, rêu lưỡi dày trắng bệu, có thể ho đờm trắng loãng hoặc ít sốt?** (Đây có thể là biểu hiện của thể Hàn Thấp, Thấp tà uất phế)
+
+Đừng ngần ngại mô tả chi tiết nhất có thể để tôi có đủ thông tin để tư vấn nhé.
+
+--- [17/01/2026 - 05:54] ---
+Bệnh nhân: Liều dùng thuốc Panadol chữa đau đầu?
+Bác sĩ: Chào bạn, tôi hiểu rằng bạn đang tìm kiếm thông tin về liều dùng thuốc Panadol để chữa đau đầu.
+
+Là một Bác sĩ Y học Cổ truyền, chuyên môn của tôi tập trung vào việc chẩn đoán và điều trị bệnh bằng các phương pháp Đông y, bao gồm thảo dược, châm cứu, xoa bóp, và các liệu pháp khác dựa trên nguyên lý âm dương, ngũ hành. Do đó, tôi không thể đưa ra lời khuyên cụ thể về liều lượng hay cách sử dụng của các loại thuốc Tây y như Panadol. Đối với thông tin về thuốc Tây y, bạn nên tham khảo ý kiến của bác sĩ Tây y hoặc dược sĩ để được tư vấn chính xác và an toàn nhất, vì họ là những người có chuyên môn về lĩnh vực này.
+
+Tuy nhiên, nếu bạn quan tâm đến việc tìm hiểu nguyên nhân và cách điều trị đau đầu theo Y học Cổ truyền, tôi rất sẵn lòng lắng nghe và tư vấn. Trong Đông y, đau đầu là một chứng bệnh phổ biến và có thể xuất phát từ nhiều nguyên nhân, được phân loại thành các thể bệnh khác nhau. Để tôi có thể hiểu rõ hơn về tình trạng đau đầu của bạn và đưa ra lời khuyên phù hợp theo các nguyên lý chung của Đông y, xin bạn vui lòng cho biết thêm các triệu chứng mà bạn đang gặp phải:
+
+1.  **Tính chất đau đầu của bạn như thế nào?** (Ví dụ: Đau âm ỉ, đau căng tức, đau như búa bổ, đau giật nhói, đau nửa đầu, đau cố định một chỗ, đau di chuyển?)
+2.  **Đau đầu có kèm theo các triệu chứng nào khác không?** (Ví dụ: Chóng mặt, ù tai, buồn nôn, sợ gió, sợ lạnh, sốt nhẹ, hoa mắt, nhìn mờ, mệt mỏi, khó ngủ, căng thẳng, đau mỏi vai gáy?)
+3.  **Cảm giác đau tăng hay giảm khi nào?** (Ví dụ: Khi căng thẳng, khi thay đổi thời tiết, khi trời lạnh, khi vận động, khi nghỉ ngơi, sau khi ăn?)
+
+Xin bạn cứ mô tả chi tiết nhất có thể để tôi có đủ thông tin để tư vấn cụ thể hơn theo góc nhìn của Y học Cổ truyền nhé.
+

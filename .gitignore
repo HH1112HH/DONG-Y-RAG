@@ -1,27 +1,16 @@
-# ===== DỮ LIỆU & MODEL (KHÔNG ĐƯA LÊN GITHUB) =====
-# Repo công khai -> chỉ đẩy mã nguồn. Data/model tự sinh hoặc tải từ Kaggle khi clone.
-
-# Dữ liệu gốc & OCR
-Book/
-Databook/
-Databook_fixed/
-data/
-Patient_Logs/
-
-# Model & index
-Saved_Model/
-*.npy
-*.pkl
-
-# Kaggle workspace
-.kaggle_run/
-*.zip
-
-# Nhật ký, checkpoint, báo cáo chứa key API
+# ===== PRIVATE / SECRETS (KHÔNG ĐƯA LÊN GITHUB) =====
+# File chứa API key thật
 *.log
 pdf_3tier_checkpoint.json
 pdf_3tier_error_report.csv
 data_repair_report*.csv
+
+# Kaggle workspace & zip
+.kaggle_run/
+*.zip
+
+# Cấu hình công cụ cục bộ
+.opencode/
 
 # Python
 __pycache__/
@@ -33,6 +22,3 @@ venv/
 .idea/
 .vscode/
 Thumbs.db
-
-# Cấu hình công cụ cục bộ
-.opencode/

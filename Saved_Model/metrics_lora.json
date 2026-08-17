@@ -1,0 +1,21 @@
+{
+  "n_train_pairs": 297,
+  "n_chunks": 2726,
+  "epochs": 6,
+  "best_epoch": 1,
+  "best_p1": 0.68,
+  "patience": 2,
+  "batch": 8,
+  "lr": 0.0002,
+  "fp16": true,
+  "loss_per_epoch": [
+    0.671,
+    0.4534,
+    0.2801
+  ],
+  "p1_per_epoch": [
+    0.68,
+    0.6,
+    0.6
+  ]
+}
